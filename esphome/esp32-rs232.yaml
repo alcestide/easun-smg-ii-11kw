@@ -480,11 +480,15 @@ sensor:
     name: "${name} L1 Output Active Power"
     address: 348
     register_type: holding
-    value_type: U_WORD
+    value_type: S_WORD
     unit_of_measurement: "W"
     device_class: power
     state_class: measurement
     accuracy_decimals: 0
+    filters:
+      - clamp:
+          min_value: 0
+          ignore_out_of_range: false
 
   # L2 Grid Voltage (0.1V, uint16, Address 376)
   - platform: modbus_controller
@@ -568,11 +572,15 @@ sensor:
     name: "${name} L2 Output Active Power"
     address: 382
     register_type: holding
-    value_type: U_WORD
+    value_type: S_WORD
     unit_of_measurement: "W"
     device_class: power
     state_class: measurement
     accuracy_decimals: 0
+    filters:
+      - clamp:
+          min_value: 0
+          ignore_out_of_range: false
     
 # ----------------------------------------------------------------------
 # TEXT SENSORS (OPERATIONAL STATE AND FAULT MASKING)
@@ -587,7 +595,7 @@ text_sensor:
     register_type: holding
     raw_encode: HEXBYTES
     lambda: |-
-      uint16_t value = modbus_controller::word_from_hex_str(x, 0);
+      uint16_t value = modbus::helpers::word_from_hex_str(x, 0);
       switch (value) {
         case 0: return std::string("Power On");
         case 1: return std::string("Standby");
@@ -641,7 +649,7 @@ text_sensor:
       };
       std::string values = "";
 
-      uint32_t mask = modbus_controller::dword_from_hex_str(x, 0);
+      uint32_t mask = modbus::helpers::dword_from_hex_str(x, 0);
       if (mask) {
         for (int i = 0; i < FAULTS_SIZE; i++) {
           if (mask & (1 << i)) {
@@ -690,7 +698,7 @@ text_sensor:
       };
       std::string values = "";
 
-      uint32_t mask = modbus_controller::dword_from_hex_str(x, 0);
+      uint32_t mask = modbus::helpers::dword_from_hex_str(x, 0);
       if (mask) {
         for (int i = 0; i < WARNINGS_SIZE; i++) {
           if (mask & (1 << i)) {
